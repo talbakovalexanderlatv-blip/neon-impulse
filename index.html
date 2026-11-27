@@ -532,6 +532,124 @@
       color: #d8b4fe;
     }
 
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--border-glow);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .player-pill:hover {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: var(--cyan);
+    }
+
+    .player-pill strong {
+      color: var(--cyan);
+    }
+
+    .nickname-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .nickname-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .nickname-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px var(--border-glow);
+    }
+
+    .lb-status {
+      font-size: 13px;
+      color: var(--cyan);
+      min-height: 20px;
+      margin: 8px 0;
+    }
+
+    .lb-status.error {
+      color: var(--red);
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      margin: 10px 0 16px;
+      text-align: left;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 34px 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(5, 8, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 13px;
+    }
+
+    .lb-row.me {
+      border: 1.5px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      box-shadow: 0 0 14px var(--border-glow);
+    }
+
+    .lb-rank {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .lb-name {
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-diff {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .lb-score {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      text-align: right;
+    }
+
     .results-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -631,6 +749,11 @@
         <div class="modal-card">
           <h1 class="title title-hero">Неоновый Импульс</h1>
           <p class="subtitle">Реактивная аркада: ловите энерго-сферы до исчезновения и не задевайте мины.</p>
+          <button class="player-pill" id="playerProfileBtn" type="button">
+            <span>Игрок:</span>
+            <strong id="menuPlayerName">Гость</strong>
+            <span>✎</span>
+          </button>
 
           <div class="legend">
             <div class="legend-item">
@@ -668,9 +791,10 @@
             <button class="diff-btn" type="button" data-diff="hard">Хардкор</button>
           </div>
 
+          <button class="primary-btn" id="startBtn" type="button" style="margin-bottom: 10px;">Играть</button>
           <div class="actions-row">
-            <button class="primary-btn" id="startBtn" type="button">Играть</button>
             <button class="secondary-btn" id="shopBtn" type="button">Магазин</button>
+            <button class="secondary-btn" id="leaderboardBtn" type="button">Топ игроков</button>
           </div>
         </div>
         <div class="menu-credit">Created by [AlexanderTAL]</div>
@@ -726,6 +850,29 @@
           <button class="secondary-btn" id="closeShopBtn" type="button">Закрыть</button>
         </div>
       </section>
+
+      <section class="overlay shop-layer hidden" id="leaderboardOverlay">
+        <div class="modal-card">
+          <h2 class="title">Топ игроков</h2>
+          <div class="lb-status" id="lbStatus"></div>
+          <div class="leaderboard-list" id="lbList"></div>
+          <div class="actions-row">
+            <button class="primary-btn" id="uploadRecordBtn" type="button">Обновить рекорд</button>
+            <button class="secondary-btn" id="closeLbBtn" type="button">Закрыть</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay shop-layer hidden" id="nicknameOverlay" style="z-index: 40;">
+        <div class="modal-card">
+          <h2 class="title">Профиль игрока</h2>
+          <p class="subtitle" style="margin-bottom: 10px;">Введите никнейм (до 15 символов) для таблицы лидеров.</p>
+          <form class="nickname-form" id="nicknameForm">
+            <input class="nickname-input" id="nicknameInput" type="text" maxlength="15" placeholder="Ваш никнейм" autocomplete="off" />
+            <button class="primary-btn" id="saveNicknameBtn" type="submit">Сохранить</button>
+          </form>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -735,6 +882,9 @@
       const SHARDS_KEY = 'neon_pulse_shards_v1';
       const UNLOCKED_THEMES_KEY = 'neon_pulse_unlocked_themes_v1';
       const ACTIVE_THEME_KEY = 'neon_pulse_active_theme_v1';
+      const PLAYER_ID_KEY = 'neon_pulse_player_id_v1';
+      const PLAYER_NAME_KEY = 'neon_pulse_player_name_v1';
+      const DB_URL = 'https://neon-impulse-default-rtdb.europe-west1.firebasedatabase.app/'.replace(/\/$/, '');
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -751,10 +901,21 @@
       const startOverlay = document.getElementById('startOverlay');
       const gameOverOverlay = document.getElementById('gameOverOverlay');
       const shopOverlay = document.getElementById('shopOverlay');
+      const leaderboardOverlay = document.getElementById('leaderboardOverlay');
+      const nicknameOverlay = document.getElementById('nicknameOverlay');
       const startBtn = document.getElementById('startBtn');
       const shopBtn = document.getElementById('shopBtn');
+      const leaderboardBtn = document.getElementById('leaderboardBtn');
       const closeShopBtn = document.getElementById('closeShopBtn');
+      const closeLbBtn = document.getElementById('closeLbBtn');
+      const uploadRecordBtn = document.getElementById('uploadRecordBtn');
       const shopList = document.getElementById('shopList');
+      const lbList = document.getElementById('lbList');
+      const lbStatus = document.getElementById('lbStatus');
+      const playerProfileBtn = document.getElementById('playerProfileBtn');
+      const menuPlayerName = document.getElementById('menuPlayerName');
+      const nicknameForm = document.getElementById('nicknameForm');
+      const nicknameInput = document.getElementById('nicknameInput');
       const restartBtn = document.getElementById('restartBtn');
       const menuBtn = document.getElementById('menuBtn');
       const menuRecordVal = document.getElementById('menuRecordVal');
@@ -864,6 +1025,8 @@
         shards: 0,
         unlockedThemes: ['cyber'],
         activeTheme: 'cyber',
+        playerId: '',
+        playerName: '',
         wave: 1,
         elapsed: 0,
         freezeTime: 0,
@@ -939,6 +1102,32 @@
       function saveActiveTheme(id) {
         try {
           localStorage.setItem(ACTIVE_THEME_KEY, id);
+        } catch (e) {}
+      }
+
+      function loadOrCreatePlayerId() {
+        try {
+          const existing = localStorage.getItem(PLAYER_ID_KEY);
+          if (existing) return existing;
+        } catch (e) {}
+        const generated = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        try {
+          localStorage.setItem(PLAYER_ID_KEY, generated);
+        } catch (e) {}
+        return generated;
+      }
+
+      function loadPlayerName() {
+        try {
+          return (localStorage.getItem(PLAYER_NAME_KEY) || '').trim().slice(0, 15);
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function savePlayerName(name) {
+        try {
+          localStorage.setItem(PLAYER_NAME_KEY, name);
         } catch (e) {}
       }
 
@@ -1123,6 +1312,7 @@
         recordVal.textContent = state.highScore;
         menuRecordVal.textContent = state.highScore;
         menuShardsVal.textContent = state.shards;
+        menuPlayerName.textContent = state.playerName || 'Гость';
         shopShardsVal.textContent = state.shards;
         waveVal.textContent = state.wave;
 
@@ -1181,6 +1371,9 @@
         if (isNewRecord) {
           state.highScore = state.score;
           saveHighScore(state.highScore);
+          if (state.score > 0 && state.playerId && state.playerName) {
+            submitScoreToLeaderboard(state.highScore, false);
+          }
         }
 
         const earnedShards = Math.floor(state.score * 0.1);
@@ -1863,6 +2056,144 @@
         shopOverlay.classList.add('hidden');
       });
 
+      const DIFF_LABELS = {
+        easy: 'Лёгкий',
+        normal: 'Нормальный',
+        hard: 'Хардкор'
+      };
+
+      async function submitScoreToLeaderboard(scoreValue, refreshAfter) {
+        if (!state.playerId) return;
+        const payload = {
+          name: state.playerName || 'Игрок',
+          score: scoreValue,
+          difficulty: state.difficulty,
+          updatedAt: Date.now()
+        };
+        try {
+          if (refreshAfter) {
+            lbStatus.classList.remove('error');
+            lbStatus.textContent = 'Отправка рекорда...';
+          }
+          const res = await fetch(DB_URL + '/leaderboard/' + encodeURIComponent(state.playerId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (refreshAfter) {
+            await fetchLeaderboard();
+          }
+        } catch (e) {
+          if (refreshAfter) {
+            lbStatus.classList.add('error');
+            lbStatus.textContent = 'Не удалось отправить рекорд. Проверьте сеть.';
+          }
+        }
+      }
+
+      async function fetchLeaderboard() {
+        lbStatus.classList.remove('error');
+        lbStatus.textContent = 'Загрузка таблицы лидеров...';
+        lbList.innerHTML = '';
+        try {
+          const res = await fetch(DB_URL + '/leaderboard.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const entries = data && typeof data === 'object'
+            ? Object.keys(data).map(function (id) {
+                const item = data[id] || {};
+                return {
+                  id: id,
+                  name: String(item.name || 'Игрок').slice(0, 15),
+                  score: Number(item.score) || 0,
+                  difficulty: item.difficulty || 'normal'
+                };
+              })
+            : [];
+
+          entries.sort(function (a, b) {
+            return b.score - a.score;
+          });
+
+          const top10 = entries.slice(0, 10);
+          if (top10.length === 0) {
+            lbStatus.textContent = 'Пока нет рекордов. Станьте первым!';
+            return;
+          }
+
+          lbStatus.textContent = '';
+          top10.forEach(function (entry, idx) {
+            const row = document.createElement('div');
+            row.className = 'lb-row' + (entry.id === state.playerId ? ' me' : '');
+
+            const rankEl = document.createElement('span');
+            rankEl.className = 'lb-rank';
+            rankEl.textContent = '#' + (idx + 1);
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'lb-name';
+            nameEl.textContent = entry.name;
+
+            const diffEl = document.createElement('span');
+            diffEl.className = 'lb-diff';
+            diffEl.textContent = DIFF_LABELS[entry.difficulty] || 'Нормальный';
+
+            const scoreEl = document.createElement('span');
+            scoreEl.className = 'lb-score';
+            scoreEl.textContent = entry.score;
+
+            row.appendChild(rankEl);
+            row.appendChild(nameEl);
+            row.appendChild(diffEl);
+            row.appendChild(scoreEl);
+            lbList.appendChild(row);
+          });
+        } catch (e) {
+          lbStatus.classList.add('error');
+          lbStatus.textContent = 'Ошибка загрузки таблицы лидеров.';
+        }
+      }
+
+      function openNicknameModal() {
+        nicknameInput.value = state.playerName || '';
+        nicknameOverlay.classList.remove('hidden');
+        setTimeout(function () {
+          nicknameInput.focus();
+        }, 40);
+      }
+
+      nicknameForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        initAudio();
+        const cleaned = nicknameInput.value.trim().slice(0, 15);
+        state.playerName = cleaned || 'Игрок';
+        savePlayerName(state.playerName);
+        nicknameOverlay.classList.add('hidden');
+        updateHud();
+      });
+
+      playerProfileBtn.addEventListener('click', function () {
+        initAudio();
+        openNicknameModal();
+      });
+
+      leaderboardBtn.addEventListener('click', function () {
+        initAudio();
+        leaderboardOverlay.classList.remove('hidden');
+        fetchLeaderboard();
+      });
+
+      closeLbBtn.addEventListener('click', function () {
+        initAudio();
+        leaderboardOverlay.classList.add('hidden');
+      });
+
+      uploadRecordBtn.addEventListener('click', function () {
+        initAudio();
+        submitScoreToLeaderboard(state.highScore, true);
+      });
+
       function setupPwaAssets() {
         try {
           const iconCanvas = document.createElement('canvas');
@@ -1940,6 +2271,8 @@
 
       window.onload = function () {
         setupPwaAssets();
+        state.playerId = loadOrCreatePlayerId();
+        state.playerName = loadPlayerName();
         state.highScore = loadHighScore();
         state.shards = loadShards();
         state.unlockedThemes = loadUnlockedThemes();
@@ -1948,6 +2281,9 @@
         updateHud();
         resizeCanvas();
         startLoop();
+        if (!state.playerName) {
+          openNicknameModal();
+        }
       };
     })();
   </script>
