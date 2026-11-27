@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#070b14" />
+  <link id="appIcon" rel="icon" type="image/png" />
+  <link id="appleIcon" rel="apple-touch-icon" />
+  <link id="appManifest" rel="manifest" />
   <title>Неоновый Импульс — Аркадная мини-игра</title>
   <style>
     :root {
@@ -1857,7 +1863,83 @@
         shopOverlay.classList.add('hidden');
       });
 
+      function setupPwaAssets() {
+        try {
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 512;
+          iconCanvas.height = 512;
+          iconCanvas.style.display = 'none';
+          const ictx = iconCanvas.getContext('2d');
+          if (!ictx) return;
+
+          // Тёмный фон и лёгкое свечение
+          ictx.fillStyle = '#070b14';
+          ictx.fillRect(0, 0, 512, 512);
+
+          const bgGlow = ictx.createRadialGradient(256, 256, 40, 256, 256, 250);
+          bgGlow.addColorStop(0, 'rgba(0, 240, 255, 0.24)');
+          bgGlow.addColorStop(1, 'rgba(7, 11, 20, 0)');
+          ictx.fillStyle = bgGlow;
+          ictx.fillRect(0, 0, 512, 512);
+
+          // Внешнее неоновое кольцо
+          ictx.beginPath();
+          ictx.arc(256, 256, 168, 0, Math.PI * 2);
+          ictx.strokeStyle = '#00f0ff';
+          ictx.lineWidth = 14;
+          ictx.shadowColor = '#00f0ff';
+          ictx.shadowBlur = 32;
+          ictx.stroke();
+
+          // Светящаяся синяя энерго-сфера
+          const orbGrad = ictx.createRadialGradient(212, 212, 18, 256, 256, 132);
+          orbGrad.addColorStop(0, '#ffffff');
+          orbGrad.addColorStop(0.28, '#b8fbff');
+          orbGrad.addColorStop(0.65, '#00f0ff');
+          orbGrad.addColorStop(1, '#0051ff');
+
+          ictx.beginPath();
+          ictx.arc(256, 256, 132, 0, Math.PI * 2);
+          ictx.fillStyle = orbGrad;
+          ictx.shadowColor = '#00f0ff';
+          ictx.shadowBlur = 45;
+          ictx.fill();
+
+          const iconDataUrl = iconCanvas.toDataURL('image/png');
+          const iconEl = document.getElementById('appIcon');
+          const appleEl = document.getElementById('appleIcon');
+          const manifestEl = document.getElementById('appManifest');
+
+          if (iconEl) iconEl.href = iconDataUrl;
+          if (appleEl) appleEl.href = iconDataUrl;
+
+          if (manifestEl && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            const manifest = {
+              name: 'Неоновый Импульс',
+              short_name: 'Неон Импульс',
+              display: 'standalone',
+              background_color: '#070b14',
+              theme_color: '#070b14',
+              start_url: '.',
+              icons: [
+                {
+                  src: iconDataUrl,
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any maskable'
+                }
+              ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            manifestEl.href = URL.createObjectURL(blob);
+          }
+        } catch (e) {
+          // Игнорируем ограничения окружения при генерации PWA-иконки
+        }
+      }
+
       window.onload = function () {
+        setupPwaAssets();
         state.highScore = loadHighScore();
         state.shards = loadShards();
         state.unlockedThemes = loadUnlockedThemes();
