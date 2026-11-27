@@ -690,6 +690,34 @@
       display: none;
     }
 
+    .toast-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(7, 14, 30, 0.94);
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 0 22px var(--border-glow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      max-width: calc(100% - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     @media (max-width: 520px) {
       .hud {
         padding: 10px 12px;
@@ -742,6 +770,7 @@
     </header>
 
     <main class="stage-wrap" id="stageWrap">
+      <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">Результат и ссылка скопированы!</div>
       <canvas id="gameCanvas"></canvas>
       <div class="freeze-vignette" id="freezeVignette"></div>
 
@@ -834,6 +863,7 @@
             <button class="primary-btn" id="restartBtn" type="button">Играть снова</button>
             <button class="secondary-btn" id="menuBtn" type="button">В меню</button>
           </div>
+          <button class="secondary-btn" id="challengeBtn" type="button" style="margin-top: 10px; border-color: rgba(255, 213, 79, 0.55); color: #ffd54f;">Бросить вызов</button>
         </div>
       </section>
 
@@ -918,6 +948,9 @@
       const nicknameInput = document.getElementById('nicknameInput');
       const restartBtn = document.getElementById('restartBtn');
       const menuBtn = document.getElementById('menuBtn');
+      const challengeBtn = document.getElementById('challengeBtn');
+      const toastBanner = document.getElementById('toastBanner');
+      let toastTimer = null;
       const menuRecordVal = document.getElementById('menuRecordVal');
       const menuShardsVal = document.getElementById('menuShardsVal');
       const shopShardsVal = document.getElementById('shopShardsVal');
@@ -2192,6 +2225,69 @@
       uploadRecordBtn.addEventListener('click', function () {
         initAudio();
         submitScoreToLeaderboard(state.highScore, true);
+      });
+
+      function showToast(message) {
+        toastBanner.textContent = message;
+        toastBanner.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBanner.classList.remove('visible');
+        }, 2500);
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      challengeBtn.addEventListener('click', async function () {
+        initAudio();
+        const diffLabel = DIFF_LABELS[state.difficulty] || 'Нормальный';
+        const shareUrl = window.location.origin + window.location.pathname;
+        const challengeText = 'Я набрал ' + state.score + ' очков на сложности «' + diffLabel + '» в игре «Неоновый Импульс»! Попробуй побить мой рекорд:';
+
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          try {
+            await navigator.share({
+              title: 'Неоновый Импульс',
+              text: challengeText,
+              url: shareUrl
+            });
+          } catch (e) {
+            // Игнорируем отмену пользователем или закрытие меню отправки
+          }
+          return;
+        }
+
+        const fullText = challengeText + ' ' + shareUrl;
+        let copied = false;
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(fullText);
+            copied = true;
+          } catch (e) {
+            copied = fallbackCopyText(fullText);
+          }
+        } else {
+          copied = fallbackCopyText(fullText);
+        }
+
+        if (copied) {
+          showToast('Результат и ссылка скопированы!');
+        }
       });
 
       function setupPwaAssets() {
