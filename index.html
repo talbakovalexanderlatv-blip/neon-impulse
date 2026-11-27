@@ -7,6 +7,8 @@
   <style>
     :root {
       --bg-dark: #050711;
+      --bg-glow-1: rgba(0, 240, 255, 0.08);
+      --bg-glow-2: rgba(255, 46, 99, 0.07);
       --panel-bg: rgba(11, 16, 33, 0.86);
       --border-glow: rgba(0, 240, 255, 0.28);
       --cyan: #00f0ff;
@@ -41,8 +43,8 @@
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.08), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(255, 46, 99, 0.07), transparent 45%),
+        radial-gradient(circle at 20% 20%, var(--bg-glow-1), transparent 45%),
+        radial-gradient(circle at 80% 80%, var(--bg-glow-2), transparent 45%),
         var(--bg-dark);
     }
 
@@ -167,10 +169,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 20px 44px;
+      padding: 20px 20px max(60px, calc(env(safe-area-inset-bottom) + 52px));
       background: rgba(4, 6, 16, 0.56);
       backdrop-filter: blur(4px);
       transition: opacity 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .overlay.shop-layer {
+      z-index: 30;
+      background: rgba(4, 6, 16, 0.72);
     }
 
     .overlay.hidden {
@@ -392,15 +400,130 @@
 
     .menu-credit {
       position: absolute;
-      bottom: 14px;
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
       left: 50%;
       transform: translateX(-50%);
       font-size: 12px;
       letter-spacing: 0.06em;
-      color: rgba(0, 240, 255, 0.55);
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      opacity: 0.6;
+      text-shadow: 0 0 10px var(--border-glow);
       white-space: nowrap;
       pointer-events: none;
+    }
+
+    .menu-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .menu-stats-row .menu-record {
+      margin-bottom: 0;
+    }
+
+    .shards-pill strong {
+      color: #c084fc;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(5, 8, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shop-item.active-theme {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px var(--border-glow);
+    }
+
+    .shop-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .theme-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .shop-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .shop-item-price {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .shop-action-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-glow);
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--text-main);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .shop-action-btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.24);
+    }
+
+    .shop-action-btn.selected {
+      background: var(--cyan);
+      color: #031018;
+      border-color: var(--cyan);
+    }
+
+    .shop-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .shards-earned-row {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(192, 132, 252, 0.1);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shards-earned-row strong {
+      color: #d8b4fe;
     }
 
     .results-grid {
@@ -522,9 +645,15 @@
             </div>
           </div>
 
-          <div class="menu-record">
-            <span>Лучший рекорд:</span>
-            <strong id="menuRecordVal">0</strong>
+          <div class="menu-stats-row">
+            <div class="menu-record">
+              <span>Лучший рекорд:</span>
+              <strong id="menuRecordVal">0</strong>
+            </div>
+            <div class="menu-record shards-pill">
+              <span>Осколки:</span>
+              <strong id="menuShardsVal">0</strong>
+            </div>
           </div>
 
           <div class="difficulty-group" id="difficultyGroup" role="group" aria-label="Выбор сложности">
@@ -533,7 +662,10 @@
             <button class="diff-btn" type="button" data-diff="hard">Хардкор</button>
           </div>
 
-          <button class="primary-btn" id="startBtn" type="button">Играть</button>
+          <div class="actions-row">
+            <button class="primary-btn" id="startBtn" type="button">Играть</button>
+            <button class="secondary-btn" id="shopBtn" type="button">Магазин</button>
+          </div>
         </div>
         <div class="menu-credit">Created by [AlexanderTAL]</div>
       </section>
@@ -563,10 +695,29 @@
             </div>
           </div>
 
+          <div class="shards-earned-row">
+            <span>Осколки за раунд: <strong id="earnedShardsVal">+0</strong></span>
+            <span>Баланс: <strong id="finalShardsVal">0</strong></span>
+          </div>
+
           <div class="actions-row">
             <button class="primary-btn" id="restartBtn" type="button">Играть снова</button>
             <button class="secondary-btn" id="menuBtn" type="button">В меню</button>
           </div>
+        </div>
+      </section>
+
+      <section class="overlay shop-layer hidden" id="shopOverlay">
+        <div class="modal-card">
+          <h2 class="title">Магазин тем</h2>
+          <div class="menu-stats-row" style="margin-top: 8px; margin-bottom: 6px;">
+            <div class="menu-record shards-pill">
+              <span>Ваши осколки:</span>
+              <strong id="shopShardsVal">0</strong>
+            </div>
+          </div>
+          <div class="shop-list" id="shopList"></div>
+          <button class="secondary-btn" id="closeShopBtn" type="button">Закрыть</button>
         </div>
       </section>
     </main>
@@ -575,6 +726,9 @@
   <script>
     (function () {
       const STORAGE_KEY = 'neon_pulse_high_score_v1';
+      const SHARDS_KEY = 'neon_pulse_shards_v1';
+      const UNLOCKED_THEMES_KEY = 'neon_pulse_unlocked_themes_v1';
+      const ACTIVE_THEME_KEY = 'neon_pulse_active_theme_v1';
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -590,10 +744,18 @@
 
       const startOverlay = document.getElementById('startOverlay');
       const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const shopOverlay = document.getElementById('shopOverlay');
       const startBtn = document.getElementById('startBtn');
+      const shopBtn = document.getElementById('shopBtn');
+      const closeShopBtn = document.getElementById('closeShopBtn');
+      const shopList = document.getElementById('shopList');
       const restartBtn = document.getElementById('restartBtn');
       const menuBtn = document.getElementById('menuBtn');
       const menuRecordVal = document.getElementById('menuRecordVal');
+      const menuShardsVal = document.getElementById('menuShardsVal');
+      const shopShardsVal = document.getElementById('shopShardsVal');
+      const earnedShardsVal = document.getElementById('earnedShardsVal');
+      const finalShardsVal = document.getElementById('finalShardsVal');
       const difficultyGroup = document.getElementById('difficultyGroup');
       const diffButtons = difficultyGroup.querySelectorAll('.diff-btn');
 
@@ -624,6 +786,65 @@
         hard: { lifeMult: 0.72, mineMult: 1.45, scoreMult: 1.5, spawnMult: 0.85 }
       };
 
+      const THEMES = {
+        cyber: {
+          id: 'cyber',
+          name: 'Кибер-синий',
+          price: 0,
+          bg: '#050711',
+          glow1: 'rgba(0, 240, 255, 0.08)',
+          glow2: 'rgba(255, 46, 99, 0.07)',
+          accent: '#00f0ff',
+          borderGlow: 'rgba(0, 240, 255, 0.28)',
+          grid: 'rgba(0, 240, 255, 0.045)',
+          particle: '#00f0ff',
+          starPrefix: 'rgba(130, 200, 255, ',
+          swatch: 'linear-gradient(135deg, #00f0ff, #0051ff)'
+        },
+        toxic: {
+          id: 'toxic',
+          name: 'Токсичный неон',
+          price: 100,
+          bg: '#040e08',
+          glow1: 'rgba(57, 255, 20, 0.1)',
+          glow2: 'rgba(0, 230, 118, 0.07)',
+          accent: '#39ff14',
+          borderGlow: 'rgba(57, 255, 20, 0.32)',
+          grid: 'rgba(57, 255, 20, 0.055)',
+          particle: '#39ff14',
+          starPrefix: 'rgba(140, 255, 160, ',
+          swatch: 'linear-gradient(135deg, #39ff14, #00b84d)'
+        },
+        sunset: {
+          id: 'sunset',
+          name: 'Кислотный закат',
+          price: 250,
+          bg: '#120512',
+          glow1: 'rgba(255, 77, 148, 0.11)',
+          glow2: 'rgba(255, 145, 0, 0.09)',
+          accent: '#ff6b9d',
+          borderGlow: 'rgba(255, 107, 157, 0.34)',
+          grid: 'rgba(255, 120, 90, 0.055)',
+          particle: '#ff7eb3',
+          starPrefix: 'rgba(255, 175, 205, ',
+          swatch: 'linear-gradient(135deg, #ff4d94, #ff9100)'
+        },
+        ultraviolet: {
+          id: 'ultraviolet',
+          name: 'Ультрафиолет',
+          price: 500,
+          bg: '#0a0418',
+          glow1: 'rgba(185, 103, 255, 0.12)',
+          glow2: 'rgba(110, 60, 255, 0.09)',
+          accent: '#c084fc',
+          borderGlow: 'rgba(192, 132, 252, 0.34)',
+          grid: 'rgba(185, 103, 255, 0.06)',
+          particle: '#c084fc',
+          starPrefix: 'rgba(205, 170, 255, ',
+          swatch: 'linear-gradient(135deg, #c084fc, #6d28d9)'
+        }
+      };
+
       const state = {
         mode: GAME_STATE.MENU,
         difficulty: 'normal',
@@ -634,6 +855,9 @@
         lives: 3,
         maxLives: 3,
         highScore: 0,
+        shards: 0,
+        unlockedThemes: ['cyber'],
+        activeTheme: 'cyber',
         wave: 1,
         elapsed: 0,
         freezeTime: 0,
@@ -662,6 +886,73 @@
           localStorage.setItem(STORAGE_KEY, String(val));
         } catch (e) {
           // Игнорируем ограничения хранилища
+        }
+      }
+
+      function loadShards() {
+        try {
+          const saved = localStorage.getItem(SHARDS_KEY);
+          const parsed = saved ? parseInt(saved, 10) : 0;
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveShards(val) {
+        try {
+          localStorage.setItem(SHARDS_KEY, String(val));
+        } catch (e) {}
+      }
+
+      function loadUnlockedThemes() {
+        try {
+          const raw = localStorage.getItem(UNLOCKED_THEMES_KEY);
+          const parsed = raw ? JSON.parse(raw) : ['cyber'];
+          if (Array.isArray(parsed) && parsed.indexOf('cyber') !== -1) {
+            return parsed;
+          }
+        } catch (e) {}
+        return ['cyber'];
+      }
+
+      function saveUnlockedThemes(list) {
+        try {
+          localStorage.setItem(UNLOCKED_THEMES_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadActiveTheme() {
+        try {
+          const saved = localStorage.getItem(ACTIVE_THEME_KEY);
+          if (saved && THEMES[saved]) return saved;
+        } catch (e) {}
+        return 'cyber';
+      }
+
+      function saveActiveTheme(id) {
+        try {
+          localStorage.setItem(ACTIVE_THEME_KEY, id);
+        } catch (e) {}
+      }
+
+      function applyTheme(themeId) {
+        const theme = THEMES[themeId] || THEMES.cyber;
+        state.activeTheme = theme.id;
+        const root = document.documentElement.style;
+        root.setProperty('--bg-dark', theme.bg);
+        root.setProperty('--bg-glow-1', theme.glow1);
+        root.setProperty('--bg-glow-2', theme.glow2);
+        root.setProperty('--cyan', theme.accent);
+        root.setProperty('--border-glow', theme.borderGlow);
+        saveActiveTheme(theme.id);
+      }
+
+      function vibrate(pattern) {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate(pattern);
+          } catch (e) {}
         }
       }
 
@@ -801,7 +1092,8 @@
 
       function initMenuOrbs() {
         state.menuOrbs = [];
-        const colors = ['#00f0ff', '#ffd54f', '#9beeff', '#ff2e63'];
+        const theme = THEMES[state.activeTheme] || THEMES.cyber;
+        const colors = [theme.particle, '#ffd54f', '#9beeff', '#ff2e63'];
         const count = 16;
         for (let i = 0; i < count; i++) {
           state.menuOrbs.push({
@@ -824,6 +1116,8 @@
         comboVal.classList.toggle('hot', state.combo >= 5);
         recordVal.textContent = state.highScore;
         menuRecordVal.textContent = state.highScore;
+        menuShardsVal.textContent = state.shards;
+        shopShardsVal.textContent = state.shards;
         waveVal.textContent = state.wave;
 
         const dots = livesBox.querySelectorAll('.life-dot');
@@ -882,12 +1176,19 @@
           state.highScore = state.score;
           saveHighScore(state.highScore);
         }
+
+        const earnedShards = Math.floor(state.score * 0.1);
+        state.shards += earnedShards;
+        saveShards(state.shards);
+
         updateHud();
 
         finalScoreVal.textContent = state.score;
         finalRecordVal.textContent = state.highScore;
         finalMaxComboVal.textContent = 'x' + state.maxCombo;
         finalCaughtVal.textContent = state.caught;
+        earnedShardsVal.textContent = '+' + earnedShards;
+        finalShardsVal.textContent = state.shards;
         newRecordBadge.classList.toggle('hidden', !isNewRecord || state.score === 0);
 
         gameOverOverlay.classList.remove('hidden');
@@ -997,20 +1298,6 @@
       }
 
       function handlePointerDown(e) {
-        if (state.mode === GAME_STATE.MENU) {
-          for (let i = 0; i < state.menuOrbs.length; i++) {
-            const m = state.menuOrbs[i];
-            m.x += m.vx * dt;
-            m.y += m.vy * dt;
-            m.phase += m.speed * dt;
-            if (m.x < -m.radius) m.x = width + m.radius;
-            if (m.x > width + m.radius) m.x = -m.radius;
-            if (m.y < -m.radius) m.y = height + m.radius;
-            if (m.y > height + m.radius) m.y = -m.radius;
-          }
-          return;
-        }
-
         if (state.mode !== GAME_STATE.PLAYING) return;
         initAudio();
 
@@ -1045,6 +1332,7 @@
         state.entities.splice(hitIndex, 1);
 
         const scoreMult = (DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.normal).scoreMult;
+        const themeParticle = (THEMES[state.activeTheme] || THEMES.cyber).particle;
 
         if (hit.type === 'blue') {
           const pts = Math.round(10 * state.combo * scoreMult);
@@ -1053,8 +1341,9 @@
           state.caught += 1;
           if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
-          spawnParticles(hit.x, hit.y, '#00f0ff', 20, 1);
-          addPopup(px, py - 8, '+' + pts, '#00f0ff', 19);
+          vibrate(15);
+          spawnParticles(hit.x, hit.y, themeParticle, 20, 1);
+          addPopup(px, py - 8, '+' + pts, themeParticle, 19);
           playBlueSound(state.combo);
         } else if (hit.type === 'gold') {
           const pts = Math.round(50 * state.combo * scoreMult);
@@ -1063,6 +1352,7 @@
           state.caught += 1;
           if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
+          vibrate(15);
           spawnParticles(hit.x, hit.y, '#ffd54f', 32, 1.25);
           addPopup(px, py - 10, '+' + pts + ' БОНУС!', '#ffd54f', 22);
           playGoldSound();
@@ -1073,12 +1363,14 @@
           state.caught += 1;
           if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
+          vibrate(15);
           state.freezeTime = 4;
           freezeVignette.classList.add('active');
           spawnParticles(hit.x, hit.y, '#a8f2ff', 28, 1.15);
           addPopup(px, py - 10, '+' + pts + ' ЗАМОРОЗКА!', '#a8f2ff', 20);
           playIceSound();
         } else if (hit.type === 'mine') {
+          vibrate([80, 40, 120]);
           state.lives -= 1;
           state.combo = 1;
           state.shakeTime = 0.28;
@@ -1212,8 +1504,9 @@
       }
 
       function drawGrid() {
+        const theme = THEMES[state.activeTheme] || THEMES.cyber;
         ctx.save();
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.045)';
+        ctx.strokeStyle = theme.grid;
         ctx.lineWidth = 1;
         const step = 48;
         for (let x = 0; x < width; x += step) {
@@ -1351,9 +1644,10 @@
         drawGrid();
 
         // Фоновые частицы
+        const starPrefix = (THEMES[state.activeTheme] || THEMES.cyber).starPrefix;
         for (let i = 0; i < state.ambientStars.length; i++) {
           const s = state.ambientStars[i];
-          ctx.fillStyle = 'rgba(130, 200, 255, ' + s.alpha + ')';
+          ctx.fillStyle = starPrefix + s.alpha + ')';
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
@@ -1480,8 +1774,95 @@
       canvas.addEventListener('pointerdown', handlePointerDown);
       window.addEventListener('resize', resizeCanvas);
 
+      function renderShop() {
+        shopShardsVal.textContent = state.shards;
+        shopList.innerHTML = '';
+        Object.keys(THEMES).forEach(function (id) {
+          const theme = THEMES[id];
+          const isUnlocked = state.unlockedThemes.indexOf(id) !== -1;
+          const isActive = state.activeTheme === id;
+
+          const item = document.createElement('div');
+          item.className = 'shop-item' + (isActive ? ' active-theme' : '');
+
+          const info = document.createElement('div');
+          info.className = 'shop-item-info';
+
+          const swatch = document.createElement('span');
+          swatch.className = 'theme-swatch';
+          swatch.style.background = theme.swatch;
+
+          const textWrap = document.createElement('div');
+          const nameEl = document.createElement('div');
+          nameEl.className = 'shop-item-name';
+          nameEl.textContent = theme.name;
+
+          const priceEl = document.createElement('div');
+          priceEl.className = 'shop-item-price';
+          priceEl.textContent = isUnlocked ? 'Разблокировано' : theme.price + ' осколков';
+
+          textWrap.appendChild(nameEl);
+          textWrap.appendChild(priceEl);
+          info.appendChild(swatch);
+          info.appendChild(textWrap);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shop-action-btn' + (isActive ? ' selected' : '');
+
+          if (isActive) {
+            btn.textContent = 'Выбрана';
+            btn.disabled = true;
+          } else if (isUnlocked) {
+            btn.textContent = 'Выбрать';
+            btn.addEventListener('click', function () {
+              initAudio();
+              applyTheme(id);
+              initMenuOrbs();
+              renderShop();
+            });
+          } else {
+            btn.textContent = 'Купить';
+            btn.disabled = state.shards < theme.price;
+            btn.addEventListener('click', function () {
+              initAudio();
+              if (state.shards >= theme.price) {
+                state.shards -= theme.price;
+                saveShards(state.shards);
+                state.unlockedThemes.push(id);
+                saveUnlockedThemes(state.unlockedThemes);
+                applyTheme(id);
+                initMenuOrbs();
+                updateHud();
+                renderShop();
+                playGoldSound();
+              }
+            });
+          }
+
+          item.appendChild(info);
+          item.appendChild(btn);
+          shopList.appendChild(item);
+        });
+      }
+
+      shopBtn.addEventListener('click', function () {
+        initAudio();
+        renderShop();
+        shopOverlay.classList.remove('hidden');
+      });
+
+      closeShopBtn.addEventListener('click', function () {
+        initAudio();
+        shopOverlay.classList.add('hidden');
+      });
+
       window.onload = function () {
         state.highScore = loadHighScore();
+        state.shards = loadShards();
+        state.unlockedThemes = loadUnlockedThemes();
+        const savedTheme = loadActiveTheme();
+        applyTheme(state.unlockedThemes.indexOf(savedTheme) !== -1 ? savedTheme : 'cyber');
         updateHud();
         resizeCanvas();
         startLoop();
